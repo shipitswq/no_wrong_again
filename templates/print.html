@@ -1,0 +1,213 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ submission.title or "错题详情" }} - 错题本</title>
+<style>
+  @page { margin: 2cm 2.5cm; size: A4; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Noto Serif SC", "SimSun", "Source Han Serif SC", serif;
+    font-size: 12pt; line-height: 1.8; color: #1a1a1a;
+    padding: 0; max-width: 210mm; margin: 0 auto;
+  }
+  .page { padding: 10mm 15mm; }
+
+  .header {
+    text-align: center; padding-bottom: 8mm;
+    border-bottom: 2px solid #1a1a1a; margin-bottom: 8mm;
+  }
+  .header h1 { font-size: 22pt; letter-spacing: 4px; margin-bottom: 2mm; }
+  .header .meta { font-size: 10pt; color: #555; }
+
+  .section { margin-bottom: 6mm; }
+  .section-title {
+    font-size: 14pt; font-weight: bold;
+    border-left: 4px solid #2563eb; padding-left: 3mm;
+    margin-bottom: 3mm; color: #2563eb;
+  }
+  .section-title.green { border-left-color: #059669; color: #059669; }
+  .section-title.orange { border-left-color: #d97706; color: #d97706; }
+  .section-title.purple { border-left-color: #7c3aed; color: #7c3aed; }
+  .section-title.red { border-left-color: #dc2626; color: #dc2626; }
+
+  .image-container {
+    text-align: center; margin: 4mm 0;
+    border: 1px solid #ddd; padding: 4mm; background: #fafafa;
+  }
+  .image-container img { max-width: 100%; max-height: 120mm; }
+
+    /* Table styles */
+  .table-wrap { overflow-x: auto; margin: 4mm 0; }
+  .table-wrap table {
+    width: 100%; border-collapse: collapse; font-size: 10pt;
+  }
+  .table-wrap th, .table-wrap td {
+    border: 1px solid #999; padding: 2mm 3mm;
+    text-align: center;
+  }
+  .table-wrap th {
+    background: #f0f0f0; font-weight: 600;
+  }
+
+
+    background: #f8f9fa; padding: 4mm 6mm; border-radius: 2mm;
+    font-size: 11pt; line-height: 2; border: 1px solid #e5e7eb;
+  }
+  .problem-text .formula { font-family: "Times New Roman", serif; font-style: italic; }
+
+  .error-type {
+    display: inline-block; padding: 0.5mm 3mm; font-size: 10pt;
+    border-radius: 1mm; margin-bottom: 2mm;
+  }
+  .error-type.confusion { background: #fef3c7; color: #92400e; }
+  .error-type.calc { background: #fee2e2; color: #991b1b; }
+  .error-type.reading { background: #e0f2fe; color: #075985; }
+  .error-type.method { background: #f3e8ff; color: #6b21a8; }
+
+  .steps { padding-left: 5mm; }
+  .steps li { margin-bottom: 1mm; }
+
+  .key-points { display: flex; flex-wrap: wrap; gap: 2mm; margin-bottom: 2mm; }
+  .key-point {
+    background: #eff6ff; color: #1d4ed8; padding: 0.5mm 3mm;
+    border-radius: 1mm; font-size: 10pt; border: 1px solid #bfdbfe;
+  }
+
+  .divider {
+    border: none; border-top: 2px dashed #999;
+    margin: 10mm 0 6mm;
+  }
+
+  .answer-section {
+    opacity: 0.8;
+  }
+  .answer-label {
+    text-align: center; font-size: 9pt; color: #999; margin-bottom: 2mm;
+  }
+
+  .similar-q { font-size: 11pt; line-height: 2; }
+
+  .no-break { page-break-inside: avoid; }
+  .page-break { page-break-before: always; }
+
+  @media print {
+    .no-print { display: none; }
+    .answer-section { opacity: 0.6; }
+  }
+
+  @media screen {
+    body { background: #f3f4f6; padding: 20px; }
+    .page {
+      background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      margin: 0 auto 20px; border-radius: 2mm;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header no-break">
+    <h1>错 题 本</h1>
+    <div class="meta">{{ submission.grade }} · {{ submission.subject }} · {{ submission.date }}</div>
+  </div>
+
+  <div class="section no-break">
+    <div class="section-title">原始图片</div>
+    <div class="image-container">
+      <img src="/api/images/{{ submission.id }}" alt="原始错题图片">
+    </div>
+  </div>
+
+  <div class="section no-break">
+    <div class="section-title green">原题（AI 提取）</div>
+    <div class="problem-text">
+      {% if submission.extracted_problem %}
+        {{ submission.extracted_problem | replace("\n", "<br>") | safe }}
+      {% else %}
+        <span style="color:#999">暂未提取</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="section no-break">
+    <div class="section-title red">错题分析</div>
+    {% set et = submission.error_analysis.error_type or "" %}
+    {% set cls = "" %}
+    {% if "概念" in et %}{% set cls = "confusion" %}
+    {% elif "计算" in et %}{% set cls = "calc" %}
+    {% elif "审题" in et %}{% set cls = "reading" %}
+    {% elif "方法" in et %}{% set cls = "method" %}
+    {% endif %}
+    {% if et %}
+    <div class="error-type {{ cls }}">{{ et }}</div>
+    {% endif %}
+    {% if submission.error_analysis.detail %}
+    <p style="margin-top:2mm">{{ submission.error_analysis.detail }}</p>
+    {% endif %}
+  </div>
+
+  <div class="section no-break">
+    <div class="section-title orange">解题思路</div>
+    {% if submission.solution_approach.key_points %}
+    <div class="key-points">
+      {% for kp in submission.solution_approach.key_points %}
+      <span class="key-point">{{ kp }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if submission.solution_approach.steps %}
+    <ol class="steps">
+      {% for step in submission.solution_approach.steps %}
+      <li>{{ step }}</li>
+      {% endfor %}
+    </ol>
+    {% endif %}
+    {% if submission.solution_approach.answer %}
+    <p style="margin-top:2mm; font-weight:bold;">
+      正确答案：{{ submission.solution_approach.answer }}
+    </p>
+    {% endif %}
+  </div>
+
+  <div class="section no-break">
+    <div class="section-title purple">同类练习</div>
+    <div class="similar-q">
+      {% if submission.similar_problem.question %}
+        {{ submission.similar_problem.question | replace("\n", "<br>") | safe }}
+      {% else %}
+        <span style="color:#999">暂未生成</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <hr class="divider">
+
+  <div class="answer-section">
+    <div class="answer-label">— 剪裁线 · 做完再看答案 —</div>
+    <div class="section-title purple">同类练习 · 答案</div>
+    {% if submission.similar_problem.answer %}
+    <p style="font-size:11pt">{{ submission.similar_problem.answer }}</p>
+    {% endif %}
+  </div>
+
+</div>
+
+<div class="no-print" style="text-align:center; padding:10px;">
+  <button onclick="window.print()" style="
+    padding:8px 24px; font-size:14px; cursor:pointer;
+    background:#2563eb; color:#fff; border:none; border-radius:4px;
+    margin-bottom:20px;
+  ">🖨️ 打印此页</button>
+  <button onclick="window.close()" style="
+    padding:8px 24px; font-size:14px; cursor:pointer;
+    background:#6b7280; color:#fff; border:none; border-radius:4px;
+    margin-left:8px; margin-bottom:20px;
+  ">关闭</button>
+</div>
+
+</body>
+</html>
+

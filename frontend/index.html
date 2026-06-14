@@ -1,0 +1,93 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>错题本</title>
+  <link rel="stylesheet" href="/frontend/css/app.css">
+</head>
+<body>
+
+<header class="app-header">
+  <h1>📖 错题本</h1>
+  <span class="subtitle">错题整理 · 举一反三</span>
+  <div class="status">
+    <span class="status-dot offline"></span>
+    <span class="status-text">连接中...</span>
+  </div>
+</header>
+
+<div class="main-content">
+
+  <!-- Upload Card -->
+  <div class="upload-card">
+    <h2>📝 提交新错题</h2>
+    <form class="upload-form" id="uploadForm">
+      <div class="form-group">
+        <label for="gradeSelect">年级</label>
+        <select id="gradeSelect" required>
+          <option value="">请选择年级</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="subjectSelect">学科</label>
+        <select id="subjectSelect" required>
+          <option value="">请选择学科</option>
+        </select>
+      </div>
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="fileInput" accept="image/*" style="display:none" required>
+        <div class="file-label">📁 点击或拖拽上传错题图片</div>
+        <div class="file-name"></div>
+      </div>
+      <button type="submit" class="btn btn-primary">提交错题</button>
+    </form>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <div class="form-group">
+      <select id="filterGrade">
+        <option value="">全部年级</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <select id="filterSubject">
+        <option value="">全部学科</option>
+      </select>
+    </div>
+    <div class="filter-count">共 0 条记录</div>
+  </div>
+
+  <!-- Card Grid -->
+  <div class="card-grid" id="cardGrid">
+    <div class="empty-state">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M12 4v16m8-8H4"/>
+      </svg>
+      <p>还没有错题记录</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- Detail Modal -->
+<div class="modal-overlay" id="modalOverlay" style="display:none">
+  <div class="modal">
+    <div class="modal-header">
+      <h2>错题详情</h2>
+      <button class="modal-close">×</button>
+    </div>
+    <div class="modal-body" id="modalBody">
+      <div class="loading"><div class="spinner"></div></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" onclick="window.open('/api/print/','_blank')">🖨️ 打印</button>
+      <button class="btn btn-danger">🗑️ 删除</button>
+    </div>
+  </div>
+</div>
+
+<script src="/frontend/js/app.js"></script>
+</body>
+</html>

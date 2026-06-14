@@ -1,0 +1,7 @@
+﻿fastapi
+uvicorn[standard]
+python-multipart
+Pillow
+openai
+Jinja2
+aiofiles
